@@ -195,7 +195,7 @@ const THEMES = [
         ["Pas de MSSanté au lancement", "On garde la simulation, aucun envoi réel."]
       ] },
     { id: "sms", t: "Combien de SMS envoie-t-on par commande ?",
-      ctx: "Le SMS représente 85 à 90 % de la facture mensuelle d'exploitation. Estimation avec 30 000 SMS par mois : passer de 3 à 2 SMS par commande économise environ 1 350 € par mois.",
+      ctx: "Le SMS représente 85 à 90 % de la facture mensuelle d'exploitation. Estimation avec 30 000 SMS par mois : passer de 3 à 2 SMS par commande économise environ 1 350 € par mois. S'y ajoute le SMS de consentement : un lien, valable 7 jours, envoyé au patient pour qu'il donne son accord. Il part à la demande et non à chaque commande, et n'est pas compté dans les choix ci-dessous.",
       opts: [
         ["1 SMS : confirmation de livraison seulement", "Le moins cher. Moins d'information pour le patient."],
         ["2 SMS : prise en charge et livraison", "Bon compromis coût et information.", true],
