@@ -194,12 +194,13 @@ const THEMES = [
         ["Mailiz", "Messagerie sécurisée des professionnels de santé."],
         ["Pas de MSSanté au lancement", "On garde la simulation, aucun envoi réel."]
       ] },
-    { id: "sms", t: "Combien de SMS envoie-t-on par commande ?",
-      ctx: "Le SMS représente 85 à 90 % de la facture mensuelle d'exploitation. Estimation pour 90 livraisons par jour, 26 jours par mois, à 0,045 € HT le SMS : les SMS actuels au patient coûtent environ 420 € HT par mois, contre 210 € avec la prise en charge et la livraison seulement, et 105 € avec la seule confirmation. S'y ajoute le SMS de consentement : un lien, valable 7 jours, envoyé au patient pour qu'il donne son accord. Il part à la demande et non à chaque commande, et n'est pas compté dans les choix ci-dessous.",
+    { id: "sms-suivi", t: "Combien de SMS de suivi le patient reçoit-il par livraison ?",
+      ctx: "Chaque SMS est facturé. Estimation pour 90 livraisons par jour, 26 jours par mois, à 0,045 € HT : environ 105 € HT par mois pour un SMS par livraison, contre 420 € avec les trois SMS d'origine. S'y ajoutent quelques euros : remise impossible, demande de consentement au patient (un lien, à la demande) et activation de l'application livreur. Les pharmacies, livreurs et demandeurs sont prévenus par email ou notification, sans SMS.",
+      now: "Proposition en cours de validation : un seul SMS, « colis en cours », avec le créneau et le code de réception.",
       opts: [
-        ["1 SMS : confirmation de livraison seulement", "Le moins cher. Moins d'information pour le patient."],
-        ["2 SMS : prise en charge et livraison", "Bon compromis coût et information.", true],
-        ["3 SMS ou plus", "Plus de confort, coût qui augmente en proportion."],
+        ["1 SMS : colis en cours, avec le code de réception", "Le patient sait quand se rendre disponible.", true],
+        ["SMS seulement si un code de réception est exigé", "Encore moins cher. Les autres patients ne sont pas prévenus."],
+        ["2 SMS : en cours et remis", "Environ 210 € HT par mois."],
         ["SMS au choix du patient", "Option par patient, plus de configuration."]
       ] },
     { id: "sms-nom", t: "Le nom de la pharmacie peut-il figurer dans un SMS ?",
