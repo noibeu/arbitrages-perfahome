@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Arbitrages Perfahome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mise en page : colonne unique lisible, sommaire collant à gauche sur grand écran, une carte par question. */
+:root {
+  --bg: #f3f6f7;
+  --surface: #ffffff;
+  --ink: #14262b;
+  --muted: #566a70;
+  --line: #d5e0e3;
+  --accent: #0b6e5a;
+  --accent-soft: #dff1ec;
+  --warn: #9a5b00;
+  --warn-soft: #fbeed5;
+  --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1a1d; --surface: #16262a; --ink: #e6f0f2; --muted: #9bb0b6; --line: #28403f;
+    --accent: #4fc9ab; --accent-soft: #15332d; --warn: #f0b95a; --warn-soft: #3a2c10;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1a1d; --surface: #16262a; --ink: #e6f0f2; --muted: #9bb0b6; --line: #28403f;
+  --accent: #4fc9ab; --accent-soft: #15332d; --warn: #f0b95a; --warn-soft: #3a2c10;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--font-body); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+a { color: var(--accent); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 32px 16px 96px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; }
+header.top { grid-column: 1 / -1; display: grid; gap: 12px; padding-bottom: 8px; }
+header.top h1 { font-size: clamp(30px, 5vw, 46px); }
+header.top p { margin: 0; max-width: 62ch; color: var(--muted); }
+.progress { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+.bar { flex: 1 1 220px; height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+.count { font-weight: 700; font-variant-numeric: tabular-nums; }
+nav.toc { position: sticky; top: 16px; align-self: start; display: grid; gap: 4px; font-size: 15px; }
+nav.toc a { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+nav.toc a:hover { background: var(--accent-soft); }
+nav.toc a:focus-visible, button:focus-visible, textarea:focus-visible, label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+nav.toc small { color: var(--muted); font-variant-numeric: tabular-nums; }
+section.theme { display: grid; gap: 16px; margin-bottom: 40px; scroll-margin-top: 16px; }
+section.theme > h2 { font-size: 28px; }
+section.theme > p.lead { margin: 0; color: var(--muted); max-width: 66ch; }
+article.q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 14px; }
+article.q.done { border-color: var(--accent); }
+.q-head { display: flex; gap: 12px; align-items: baseline; }
+.q-num { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.q-head h3 { font-size: 21px; }
+.ctx { margin: 0; color: var(--muted); max-width: 70ch; }
+.ctx b { color: var(--ink); }
+.now { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--ink); font-size: 15px; }
+.now strong { color: var(--warn); }
+.opts { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+.opt { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; align-items: start; }
+.opt:hover { border-color: var(--accent); }
+.opt input { margin: 4px 0 0; accent-color: var(--accent); width: 18px; height: 18px; }
+.opt:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); }
+.opt b { display: block; }
+.opt span.d { color: var(--muted); font-size: 15px; }
+.tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: var(--accent); color: var(--surface); font-size: 12px; font-weight: 700; vertical-align: 2px; }
+input[type="text"] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; }
+button:disabled { opacity: .6; cursor: default; }
+textarea { width: 100%; min-height: 64px; resize: vertical; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; }
+label.note { display: grid; gap: 6px; font-size: 15px; color: var(--muted); }
+.actions { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 5; }
+button { font: inherit; font-weight: 700; padding: 11px 18px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: var(--surface); cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+button.ghost { background: var(--surface); color: var(--accent); }
+dialog { width: min(720px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 20px; }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog textarea { min-height: 320px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+@media (max-width: 820px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  nav.toc { position: static; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .bar > i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Arbitrages avant la mise en production</h1>
+    <p>Voici les décisions que l'équipe produit ne peut pas prendre seule : conservation des données, canaux de communication, coûts d'exploitation et périmètre des prochaines fonctions. Pour chaque question, choisissez une option et ajoutez un commentaire si besoin. La recommandation de l'équipe technique est indiquée, sans engagement.</p>
+    <div class="progress">
+      <div class="bar" role="progressbar" aria-label="Questions traitées" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="barfill"></i></div>
+      <span class="count" id="count">0 / 0 traitées</span>
+    </div>
+  </header>
+  <nav class="toc" id="toc" aria-label="Thèmes"></nav>
+  <main id="main"></main>
+</div>
+<div class="actions">
+  <button type="button" class="ghost" id="reset">Tout effacer</button>
+  <button type="button" id="export">Terminer et envoyer</button>
+</div>
+<dialog id="dlg" aria-label="Réponses à copier">
+  <h2 style="font-size:22px">Vos réponses</h2>
+  <p style="color:var(--muted);margin:6px 0 12px">Relisez, puis envoyez vos réponses. Vous pouvez aussi les copier.</p>
+  <label class="note" id="who-label" style="margin-bottom:10px">Votre nom<input type="text" id="who" maxlength="100" autocomplete="name"></label>
+  <textarea id="out" readonly></textarea>
+  <div class="row"><button type="button" class="ghost" id="close">Fermer</button><button type="button" class="ghost" id="copy">Copier</button><button type="button" class="ghost" id="mail">Envoyer par e-mail</button><button type="button" id="send">Envoyer mes réponses</button></div>
+  <p id="status" role="status" style="margin:10px 0 0;text-align:right"></p>
+</dialog>
+
+<script>
+const THEMES = [
+  { id: "retention", title: "Conservation des données", lead: "Les durées ci-dessous s'appliquent automatiquement chaque nuit. Une fois la donnée purgée, elle ne peut plus être récupérée. Ces durées doivent aussi être validées par votre DPO ou conseil juridique.", qs: [
+    { id: "ordonnance", t: "Supprime-t-on l'ordonnance après la livraison ?",
+      ctx: "L'ordonnance (photo ou PDF) est le document le plus sensible stocké. Plus on la garde, plus le risque en cas de fuite et le coût de stockage augmentent. Plus on la supprime tôt, moins vous pouvez répondre à un litige ou à un contrôle.",
+      now: "Aujourd'hui : purge automatique à 3 ans.",
+      opts: [
+        ["Dès la livraison confirmée", "Risque minimal. Impossible de rejouer ou de justifier une livraison a posteriori."],
+        ["30 jours après la livraison", "Laisse le temps de traiter une réclamation ou un retour."],
+        ["3 ans (valeur actuelle)", "S'aligne sur une obligation de conservation d'ordonnances, à confirmer juridiquement.", true],
+        ["Selon le type d'ordonnance", "Par exemple plus longtemps pour les stupéfiants. Demande un cadrage précis."]
+      ] },
+    { id: "docs-patient", t: "Combien de temps garde-t-on la carte vitale et la mutuelle d'un patient ?",
+      ctx: "Ces pièces servent à préparer la commande. Elles changent souvent (mutuelle, renouvellement de carte).",
+      now: "Aujourd'hui : purge à 1 an.",
+      opts: [
+        ["Jusqu'à la fin de la commande", "Le patient renvoie ses pièces à chaque nouvelle commande."],
+        ["1 an (valeur actuelle)", "Compromis entre confort et exposition.", true],
+        ["Tant que le patient est actif", "Confortable, mais accumule des documents périmés."]
+      ] },
+    { id: "preuves", t: "Combien de temps garde-t-on les preuves de livraison ?",
+      ctx: "Signature du réceptionnaire, position GPS, photo éventuelle et bon de livraison rattachés à la course. Elles servent en cas de litige et pour la facturation.",
+      now: "Aujourd'hui : purge à 3 ans.",
+      opts: [
+        ["1 an", "Couvre un cycle de facturation et les litiges courants."],
+        ["3 ans (valeur actuelle)", "Cohérent avec la durée des ordonnances.", true],
+        ["Plus long, à préciser", "Si un contrat client l'exige."]
+      ] },
+    { id: "audit", t: "Combien de temps garde-t-on le journal d'audit ?",
+      ctx: "Le journal indique qui a consulté ou modifié quoi, et quand. Il est exigé pour la traçabilité des données de santé. Il n'est jamais purgé aujourd'hui, ce qui fait grossir la base sans limite.",
+      now: "Aujourd'hui : conservation illimitée.",
+      opts: [
+        ["1 an", "Suffisant pour une enquête interne récente."],
+        ["3 ans", "Aligné sur les ordonnances et les preuves.", true],
+        ["10 ans", "Si votre assureur ou un référentiel l'impose."],
+        ["Illimitée", "Aucun coût de décision, coût de stockage croissant."]
+      ] },
+    { id: "patient-inactif", t: "Que fait-on d'un patient sans commande depuis longtemps ?",
+      ctx: "Un dossier patient inclut identité, adresse et numéro de sécu. Sans règle, il reste indéfiniment.",
+      now: "Aujourd'hui : aucune règle automatique, anonymisation possible à la main.",
+      opts: [
+        ["Anonymiser après 3 ans sans commande", "Les statistiques restent, l'identité disparaît.", true],
+        ["Anonymiser après 5 ans", "Plus prudent pour les patients chroniques."],
+        ["Uniquement sur demande du patient", "Aucune purge automatique."]
+      ] },
+    { id: "precommandes", t: "Combien de temps garde-t-on une demande reçue par email une fois traitée ?",
+      ctx: "Les pré-commandes sont les demandes reçues par email (avec ordonnance en pièce jointe) avant transformation en commande ou rejet.",
+      now: "Aujourd'hui : purge à 90 jours.",
+      opts: [
+        ["30 jours", "Le strict nécessaire pour retrouver une demande."],
+        ["90 jours (valeur actuelle)", "Laisse le temps de relancer un expéditeur.", true]
+      ] },
+    { id: "effacement", t: "Comment traite-t-on une demande d'effacement d'un patient ?",
+      ctx: "Un patient peut demander que ses données soient supprimées. Certaines pièces doivent pourtant être conservées (ordonnances, facturation).",
+      opts: [
+        ["Réponse manuelle sous 30 jours par un responsable désigné", "Peu de volume attendu, un humain tranche.", true],
+        ["Procédure automatisée", "Plus rapide, mais complexe à cadrer avec les durées légales."]
+      ] }
+  ] },
+  { id: "canaux", title: "Canaux et données hors hébergement certifié", lead: "Certains messages passent par des prestataires qui ne sont pas hébergeurs de données de santé. Il faut décider ce que vous acceptez d'y faire transiter.", qs: [
+    { id: "email-entrant", t: "Acceptez-vous de recevoir des ordonnances par email ?",
+      ctx: "Les demandes arrivent sur une adresse dédiée, traitées par Brevo, qui n'est pas un hébergeur de données de santé. Le texte et les pièces jointes y transitent avant d'arriver chez nous. C'est le plus gros flux de données de santé hors hébergement certifié.",
+      opts: [
+        ["Oui, durablement", "Le plus simple pour les demandeurs. Risque assumé et à documenter.", true],
+        ["Oui, pour la phase pilote seulement", "Puis bascule vers une boîte certifiée."],
+        ["Non, boîte email certifiée dédiée", "Surcoût et configuration supplémentaire."],
+        ["Non, uniquement via un formulaire dans l'application", "Aucun email entrant."]
+      ] },
+    { id: "mssante", t: "Quel opérateur de messagerie sécurisée de santé (MSSanté) retenir ?",
+      ctx: "L'envoi d'ordonnances et de bons de livraison entre professionnels de santé se fait en simulation tant qu'aucun opérateur n'est choisi. Le code sait parler à Enovacom, Lifen et Mailiz. Attention : cette messagerie n'est pas chiffrée de bout en bout, l'opérateur peut lire les documents.",
+      opts: [
+        ["Enovacom", "Opérateur reconnu du secteur hospitalier."],
+        ["Lifen", "Orienté échange de documents médicaux."],
+        ["Mailiz", "Messagerie sécurisée des professionnels de santé."],
+        ["Pas de MSSanté au lancement", "On garde la simulation, aucun envoi réel."]
+      ] },
+    { id: "sms", t: "Combien de SMS envoie-t-on par commande ?",
+      ctx: "Le SMS représente 85 à 90 % de la facture mensuelle d'exploitation. Estimation avec 30 000 SMS par mois : passer de 3 à 2 SMS par commande économise environ 1 350 € par mois.",
+      opts: [
+        ["1 SMS : confirmation de livraison seulement", "Le moins cher. Moins d'information pour le patient."],
+        ["2 SMS : prise en charge et livraison", "Bon compromis coût et information.", true],
+        ["3 SMS ou plus", "Plus de confort, coût qui augmente en proportion."],
+        ["SMS au choix du patient", "Option par patient, plus de configuration."]
+      ] },
+    { id: "sms-nom", t: "Le nom de la pharmacie peut-il figurer dans un SMS ?",
+      ctx: "Un SMS traverse des opérateurs télécoms non certifiés. Le nom de la pharmacie, associé au numéro d'un patient, révèle qu'il est client de cette pharmacie.",
+      opts: [
+        ["Non, message générique", "Aucune information sur la pharmacie.", true],
+        ["Oui, nom de la pharmacie", "Plus rassurant pour le patient, un peu plus d'exposition."]
+      ] }
+  ] },
+  { id: "exploitation", title: "Exploitation et engagements", lead: "Ces choix déterminent le coût mensuel de l'hébergement et ce que vous promettez à vos pharmacies.", qs: [
+    { id: "rpo-rto", t: "Quelle garantie de reprise promet-on aux pharmacies en cas de panne ?",
+      ctx: "Deux chiffres : combien de temps l'application peut être indisponible (reprise), et combien de données récentes on accepte de perdre au pire (perte maximale).",
+      opts: [
+        ["Aucun engagement contractuel au lancement", "Meilleur effort, sans garantie écrite.", true],
+        ["Reprise sous 4 h, perte maximale de 15 min", "Demande des sauvegardes continues et des tests réguliers."],
+        ["Reprise sous 1 h", "Coût d'infrastructure plus élevé."]
+      ] },
+    { id: "volumetrie", t: "Combien de documents par commande ?",
+      ctx: "La volumétrie réelle change le stockage d'un facteur 10. Un document par patient (renouvelé rarement) pèse beaucoup moins qu'un document par commande.",
+      opts: [
+        ["Un document par patient, réutilisé", "Stockage léger."],
+        ["Un document par commande", "Stockage lourd, traçabilité maximale."],
+        ["Les deux selon le cas", "À préciser dans le commentaire."]
+      ] },
+    { id: "photos", t: "Accepte-t-on de réduire la qualité des photos d'ordonnance à l'envoi ?",
+      ctx: "Une photo de téléphone pèse environ 4 Mo. La réduire avant l'envoi allège la base et les sauvegardes, avec une légère perte de netteté. Le texte doit rester parfaitement lisible.",
+      opts: [
+        ["Oui, réduction automatique", "Stockage divisé par plusieurs unités, lisibilité à contrôler.", true],
+        ["Non, qualité d'origine", "Plus de stockage, aucune perte."]
+      ] },
+    { id: "pilote", t: "Avec quelle pharmacie ouvre-t-on, et dans quel délai ?",
+      ctx: "Le plan prévoit d'ouvrir à une pharmacie, puis à cinq, après les tests de restauration et de charge.",
+      opts: [
+        ["Une pharmacie pilote, puis cinq", "Montée progressive.", true],
+        ["Toutes les pharmacies d'un coup", "Plus rapide, plus risqué."]
+      ] }
+  ] },
+  { id: "produit", title: "Fonctions à cadrer", lead: "Ces fonctions existent partiellement ou pas du tout. Votre réponse décide de ce qui sera construit ensuite.", qs: [
+    { id: "facturation", t: "Que doit faire l'application pour la facturation des pharmacies ?",
+      ctx: "Aujourd'hui l'application suit seulement le statut d'une course : en attente, à facturer, facturé. Elle ne calcule aucun prix et ne produit aucune facture.",
+      opts: [
+        ["Rester sur le suivi de statut", "Export CSV, facture faite ailleurs.", true],
+        ["Calculer les prix selon une grille", "Il faut définir la grille : par course, par distance, par tournée."],
+        ["Produire et envoyer les factures en PDF", "Modèle de facture, numérotation légale et envoi à définir."]
+      ] },
+    { id: "geoloc", t: "Suit-on la position des livreurs pendant la tournée ?",
+      ctx: "L'application mobile peut enregistrer la position, même en arrière-plan. Cela relève de la vie privée des livreurs et suppose une information claire. Aucune position n'est stockée aujourd'hui.",
+      opts: [
+        ["Non, pas de suivi de position", "Le livreur indique lui-même les étapes.", true],
+        ["Oui, uniquement pendant une tournée active", "Visible du dispatch, durée de conservation courte."],
+        ["Oui, avec historique complet", "À encadrer avec les représentants du personnel si besoin."]
+      ] },
+    { id: "signature", t: "Faut-il une preuve de livraison avec signature du patient ?",
+      ctx: "La signature a un poids juridique mais ralentit chaque remise. Elle doit être cadrée avant tout développement supplémentaire.",
+      opts: [
+        ["Signature systématique", "Preuve maximale, remise plus longue."],
+        ["Signature ou code de livraison", "Le patient donne un code reçu par SMS à la place.", true],
+        ["Photo du colis déposé seulement", "Pour les dépôts sans contact."]
+      ] },
+    { id: "carte", t: "Le livreur a-t-il besoin d'une carte de sa tournée dans l'application ?",
+      ctx: "Aujourd'hui, « Naviguer » ouvre Waze, Google Maps ou Plans et l'ordre de la tournée se règle à la main.",
+      opts: [
+        ["Non, garder la navigation externe", "Suffisant, aucun développement.", true],
+        ["Carte simple de la tournée", "Vue d'ensemble des arrêts."],
+        ["Ordre de tournée optimisé automatiquement", "Plus ambitieux, à chiffrer."]
+      ] },
+    { id: "etiquettes", t: "Qui imprime les étiquettes de colis ?",
+      ctx: "L'application génère déjà des étiquettes 100 × 150 mm avec QR code, une par colis, à l'unité ou par lot. Il reste à choisir et tester une imprimante thermique.",
+      opts: [
+        ["La pharmacie imprime", "Chaque pharmacie a son imprimante."],
+        ["Perfahome imprime au dépôt", "Une imprimante centrale.", true],
+        ["Pas d'étiquette papier au lancement", "On se limite à l'écran et au QR code."]
+      ] }
+  ] }
+];
+
+// URL de l'application web Google Apps Script (se termine par /exec). Vide : envoi direct désactivé.
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbw4tJ4-nRfPZJGCAi0-zpZ0veNQqrc-zYs0egXIy9u8ZkV_ETu3VEhKiee5bOxIK5gNTg/exec";
+const KEY = "arbitrages-perfahome-v1";
+let state = { answers: {}, notes: {} };
+try { const raw = localStorage.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) {}
+const hotData = window.claude?.hot?.data;
+if (hotData && hotData.answers) state = hotData;
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const all = THEMES.flatMap(t => t.qs);
+let n = 0;
+
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  window.claude?.hot?.snapshot(() => JSON.parse(JSON.stringify(state)));
+}
+
+function render() {
+  n = 0;
+  $("#main").innerHTML = THEMES.map(t => `
+    <section class="theme" id="${t.id}">
+      <h2>${esc(t.title)}</h2>
+      <p class="lead">${esc(t.lead)}</p>
+      ${t.qs.map(q => {
+        n++;
+        return `<article class="q" id="q-${q.id}" data-q="${q.id}">
+          <div class="q-head"><span class="q-num">${String(n).padStart(2, "0")}</span><h3>${esc(q.t)}</h3></div>
+          <p class="ctx">${esc(q.ctx)}</p>
+          ${q.now ? `<p class="now"><strong>État actuel.</strong> ${esc(q.now)}</p>` : ""}
+          <fieldset class="opts" aria-label="${esc(q.t)}">
+            ${q.opts.map((o, i) => `<label class="opt"><input type="radio" name="r-${q.id}" value="${i}"><span><b>${esc(o[0])}${o[2] ? '<span class="tag">Recommandé</span>' : ""}</b><span class="d">${esc(o[1])}</span></span></label>`).join("")}
+          </fieldset>
+          <label class="note">Commentaire (facultatif)<textarea id="n-${q.id}" data-note="${q.id}" placeholder="Une précision, une contrainte, une autre durée..."></textarea></label>
+        </article>`;
+      }).join("")}
+    </section>`).join("");
+  $("#toc").innerHTML = THEMES.map(t => `<a href="#${t.id}">${esc(t.title)}<small id="tc-${t.id}"></small></a>`).join("");
+  all.forEach(q => {
+    const a = state.answers[q.id];
+    if (a !== undefined) { const r = $(`input[name="r-${q.id}"][value="${a}"]`); if (r) r.checked = true; }
+    const ta = $("#n-" + q.id); if (ta && state.notes[q.id]) ta.value = state.notes[q.id];
+  });
+  refresh();
+}
+
+function refresh() {
+  let done = 0;
+  all.forEach(q => { const d = state.answers[q.id] !== undefined; if (d) done++; $("#q-" + q.id).classList.toggle("done", d); });
+  THEMES.forEach(t => { const d = t.qs.filter(q => state.answers[q.id] !== undefined).length; $("#tc-" + t.id).textContent = d + "/" + t.qs.length; });
+  const pct = Math.round(done / all.length * 100);
+  $("#barfill").style.width = pct + "%";
+  $("#bar").setAttribute("aria-valuenow", pct);
+  $("#count").textContent = done + " / " + all.length + " traitées";
+}
+
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.matches('input[type="radio"]')) { state.answers[el.name.slice(2)] = Number(el.value); persist(); refresh(); }
+});
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset.note) { state.notes[el.dataset.note] = el.value; persist(); }
+});
+
+function buildText() {
+  const lines = ["ARBITRAGES PERFAHOME", ""];
+  THEMES.forEach(t => {
+    lines.push("== " + t.title.toUpperCase() + " ==");
+    t.qs.forEach(q => {
+      const a = state.answers[q.id];
+      lines.push("- " + q.t);
+      lines.push("  Réponse : " + (a !== undefined ? q.opts[a][0] : "non traitée"));
+      if (state.notes[q.id]) lines.push("  Commentaire : " + state.notes[q.id].replace(/\n/g, " "));
+    });
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
+const dlg = $("#dlg");
+$("#export").addEventListener("click", () => { $("#out").value = buildText(); $("#status").textContent = ""; $("#who").value = state.who || ""; dlg.showModal(); });
+if (!ENDPOINT) { $("#send").hidden = true; $("#who-label").hidden = true; }
+$("#who").addEventListener("input", e => { state.who = e.target.value; persist(); });
+$("#send").addEventListener("click", async () => {
+  const status = $("#status"), btn = $("#send");
+  const who = $("#who").value.trim();
+  if (!who) { status.textContent = "Indiquez votre nom avant d'envoyer."; $("#who").focus(); return; }
+  const rows = THEMES.flatMap(t => t.qs.map(q => ({
+    theme: t.title,
+    question: q.t,
+    answer: state.answers[q.id] !== undefined ? q.opts[state.answers[q.id]][0] : "non traitée",
+    note: state.notes[q.id] || ""
+  })));
+  btn.disabled = true; status.textContent = "Envoi en cours...";
+  try {
+    // text/plain évite la requête préliminaire CORS, qu'Apps Script ne gère pas.
+    const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ who, rows }) });
+    const data = await res.json();
+    if (!data.ok) throw new Error("refus");
+    status.textContent = "Réponses envoyées, merci.";
+  } catch (e) {
+    status.textContent = "L'envoi n'a pas pu être confirmé. Utilisez « Envoyer par e-mail » ou « Copier ».";
+  }
+  btn.disabled = false;
+});
+$("#close").addEventListener("click", () => dlg.close());
+$("#copy").addEventListener("click", async () => {
+  const out = $("#out"); out.select();
+  try { await navigator.clipboard.writeText(out.value); $("#copy").textContent = "Copié"; } catch (e) { $("#copy").textContent = "Sélectionné, faites Ctrl+C"; }
+  setTimeout(() => { $("#copy").textContent = "Copier"; }, 2000);
+});
+$("#mail").addEventListener("click", () => {
+  const subject = encodeURIComponent("Arbitrages Perfahome : mes réponses");
+  const body = encodeURIComponent($("#out").value);
+  window.open("mailto:jollivetbenoit@gmail.com?subject=" + subject + "&body=" + body, "_top");
+});
+$("#reset").addEventListener("click", () => {
+  if (!dlg.open && Object.keys(state.answers).length + Object.keys(state.notes).length === 0) return;
+  if ($("#reset").dataset.armed) { state = { answers: {}, notes: {} }; persist(); render(); delete $("#reset").dataset.armed; $("#reset").textContent = "Tout effacer"; return; }
+  $("#reset").dataset.armed = "1"; $("#reset").textContent = "Confirmer l'effacement";
+  setTimeout(() => { delete $("#reset").dataset.armed; $("#reset").textContent = "Tout effacer"; }, 4000);
+});
+
+render();
+</script>
+</body>
+</html>
